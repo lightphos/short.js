@@ -28,46 +28,46 @@ It is a good fit for tiny app shells, prototype UIs, component experiments, and 
 
 ## Install
 
-### From npm (current in beta)
+### From npm registry (current in beta)
 
 ```bash
-npm install @reuelworks/short@beta
+bun add @reuelworks/short@beta
 ```
 
 ## Publish a new version
 
-You need npm access to the `@reuelworks` scope. Check that you are signed in
-before publishing:
+You need npm registry access to the `@reuelworks` scope. Bun uses npm's
+registry authentication; sign in with `npm login` if needed and verify access
+with:
 
 ```bash
-npm login
-npm whoami
+bun pm whoami
 ```
 
 Start from a clean working tree, run the tests, and bump the package version.
-`npm version` updates both `package.json` and `package-lock.json`, then creates
-a version commit and Git tag:
+`bun pm version` updates `package.json`, then creates a version commit and Git
+tag:
 
 ```bash
-npm test
-npm version prerelease --preid=beta
+bun run test
+bun pm version 1.0.0-beta.7
 ```
 
 Publish a beta release to the `beta` tag (the package's configured default):
 
 ```bash
-npm publish
+bun publish
 ```
 
 For a stable release, use the appropriate version bump and explicitly publish
 to npm's `latest` tag:
 
 ```bash
-npm version patch # or minor / major
-npm publish --tag latest
+bun pm version patch # or minor / major
+bun publish --tag latest
 ```
 
-The `prepack` script runs `npm test` automatically during publishing as a final
+The `prepack` script runs the tests automatically during publishing as a final
 check. Once publishing succeeds, push the version commit and tag:
 
 ```bash
@@ -77,6 +77,9 @@ git push --tags
 
 
 ## Run a Short app
+
+For local development in this repository, install dependencies with `bun install`;
+`bun.lock` is the committed lockfile.
 
 ### Development
 Assuming the st files are in app directory:
