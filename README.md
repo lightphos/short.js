@@ -34,6 +34,48 @@ It is a good fit for tiny app shells, prototype UIs, component experiments, and 
 npm install @reuelworks/short@beta
 ```
 
+## Publish a new version
+
+You need npm access to the `@reuelworks` scope. Check that you are signed in
+before publishing:
+
+```bash
+npm login
+npm whoami
+```
+
+Start from a clean working tree, run the tests, and bump the package version.
+`npm version` updates both `package.json` and `package-lock.json`, then creates
+a version commit and Git tag:
+
+```bash
+npm test
+npm version prerelease --preid=beta
+```
+
+Publish a beta release to the `beta` tag (the package's configured default):
+
+```bash
+npm publish
+```
+
+For a stable release, use the appropriate version bump and explicitly publish
+to npm's `latest` tag:
+
+```bash
+npm version patch # or minor / major
+npm publish --tag latest
+```
+
+The `prepack` script runs `npm test` automatically during publishing as a final
+check. Once publishing succeeds, push the version commit and tag:
+
+```bash
+git push
+git push --tags
+```
+
+
 ## Run a Short app
 
 ### Development
