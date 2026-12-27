@@ -19,6 +19,7 @@ It is a good fit for tiny app shells, prototype UIs, component experiments, and 
 ## Feature Summary
 
 - **Component helpers** for DOM-first UI building
+- **Accessible form and feedback helpers** for common controls and status states
 - **Compiler for `.st` files** into static HTML
 - **CLI runner for `.short` apps** with a local dev server
 - **Reactive helpers** for toggles, state and routes
@@ -178,16 +179,85 @@ Example:
 
 The library exposes helpers that are passed to components as `sh`.
 
-### `inp({ lbl, ph, ty, cls })`
-Input tag short form.
+### Form controls
+
+`inp` keeps its short-form aliases (`lbl`, `ph`, `ty`, `cls`) and also accepts
+standard names such as `label`, `placeholder`, and `type`. Controls accept
+`id`, `name`, `value`, `required`, `disabled`, and `autocomplete` where
+applicable. When a label, hint, or error is supplied, Short renders an
+associated label and connects hint/error text with `aria-describedby`.
+
 ```javascript
-inp({ lbl: 'Email', ph: 'you@example.com', ty: 'email', cls: 'w-full' })
+inp({
+  label: 'Email',
+  name: 'email',
+  type: 'email',
+  placeholder: 'you@example.com',
+  required: true,
+  hint: 'Use your work email address.',
+  cls: 'w-full',
+})
 ```
 
-### `btn({ txt, cls, clk })`
-Button short form.
+For `.st` templates, `fld` chooses a control with `as`; the short control tags
+are also available directly:
+
+```html
+<script type="module">
+  import { chk, fld, rad } from '@reuelworks/short';
+  const roleOptions = [
+    { value: 'user', label: 'User' },
+    { value: 'admin', label: 'Admin' },
+  ];
+  return { chk, fld, rad, roleOptions };
+</script>
+
+<fld as="input" id="email" name="email" type="email" label="Email"
+     required="true" hint="Use your work email address."></fld>
+<fld as="textarea" id="message" name="message" label="Message" rows="5"></fld>
+<fld as="select" id="role" name="role" label="Role"
+     options="${roleOptions}"></fld>
+<chk name="updates" label="Send me updates" value="yes"></chk>
+<rad name="plan" label="Basic plan" value="basic"></rad>
+```
+
+Available controls are `inp`/`<inp>`, `txta`/`<txta>`, `sel`/`<sel>`,
+`chk`/`<chk>`, and `rad`/`<rad>`. `fld` accepts `as="input"`, `"textarea"`,
+`"select"`, `"checkbox"`, or `"radio"` and shares their options. For select
+controls, `options` is an array of values or `{ value, label, disabled }`
+objects.
+
+### Feedback tags
+
+`alert` uses `role="status"` for informational messages and `role="alert"` for
+`kind="error"` or `kind="danger"`. `loading` announces progress, and `empty`
+provides a standard empty-state section. All accept `cls` to add styling classes.
+
+```html
+<script type="module">
+  import { alert, empty, loading } from '@reuelworks/short';
+  return { alert, empty, loading };
+</script>
+
+<alert kind="error" txt="Please check the highlighted fields."></alert>
+<loading txt="Loading results..."></loading>
+<empty title="No results" txt="Try changing your search."></empty>
+```
+
+### `btn({ txt, child, children, cls, clk })`
+Button short form. `txt` remains supported; use `child` or `children` when the button label
+contains HTML or output from another helper.
 ```javascript
+import { btn, state } from '@reuelworks/short';
+
 btn({ txt: 'Submit', clk: 'handleClick()', cls: 'bg-blue-600' })
+
+const counter = state({ of: 'counter', val: 3 });
+btn({
+  children: `Add 2 [${counter}]`,
+  clk: 'setCounter(getCounter() + 2)',
+  cls: 'ct-btn ct-btn-inc',
+})
 ```
 
 ### `lnk({ ref, txt, cls })`
@@ -201,13 +271,18 @@ lnk({ ref: '/page', txt: 'Go to Page', cls: 'text-blue-600' })
 Creates a reactive visibility map for elements, with helper methods to show, hide and toggle them.
 
 ```javascript
+import { btn, tgl } from '@reuelworks/short';
+
 const t = tgl({ hello: true, goodbye: false });
 return `
-  <button onclick="${t.show('hello')}">Show</button>
-  <button onclick="${t.hide('goodbye')}">Hide</button>
+  ${btn({ txt: 'Show', clk: t.show('hello') })}
+  ${btn({ txt: 'Hide', clk: t.hide('goodbye') })}
   ${t.init}
 `;
 ```
+
+`btn` renders `type="submit"` by default, so place these controls outside a form
+unless submitting the form is intended.
 
 ### `frm({ id, title, fields, postfield, cls, hdrcls, btncls, btntxt, btnclk, action, toggle })`
 
@@ -216,6 +291,8 @@ Builds a form fragment from an array of field strings. The optional `postfield` 
 strings.
 
 ```javascript
+import { frm, pwd, usr } from '@reuelworks/short';
+
 frm({
   id: 'signup-form',
   title: 'Create account',
@@ -225,11 +302,31 @@ frm({
   btntxt: 'Create account',
   btnclk: 'submitForm()',
   fields: [
-    inp({ lbl: 'Email', ph: 'you@example.com', ty: 'email' }),
-    inp({ lbl: 'Password', ty: 'password' })
+    usr({ username: 'Username', required: true }),
+    pwd({ password: 'Password', required: true })
   ],
   postfield: '<p class="text-sm">Already have an account?</p>'
 })
+```
+
+### `usr({ username, ...options })` and `pwd({ password, ...options })`
+
+Short forms for username and password fields. `username` and `password` set
+their labels; `name` defaults to `username` or `password`. Both accept the
+common field options supported by `inp`, including `id`, `required`,
+`placeholder`, `hint`, `error`, and `cls`. `pwd` always renders a password
+input.
+
+In `.st` templates, import and return the helpers to use them as tags:
+
+```html
+<script type="module">
+  import { pwd, usr } from '@reuelworks/short';
+  return { pwd, usr };
+</script>
+
+<usr username="Username" required="true"></usr>
+<pwd password="Password" required="true"></pwd>
 ```
 
 ### `frmsub(id, handler, options)`

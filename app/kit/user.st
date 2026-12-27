@@ -14,7 +14,7 @@
                       SR
                   </div>
                   <h1 class="text-3xl font-bold text-gray-800">Satish Ramjee</h1>
-                  <p class="text-gray-500 mt-1"><a href="mailto://satishramjee@hotmail.com">satishramjee@hotmail.com</a></p>
+                  <p class="text-gray-500 mt-1"><a href="mailto://satishramjee at hotmail.com">satishramjee at hotmail.com</a></p>
                   <p class="text-gray-600 mt-2">Experienced Software Engineer</p>
                   
               </div>

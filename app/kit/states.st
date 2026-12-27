@@ -4,50 +4,45 @@
     <link href="../app.css" rel="stylesheet" />
 </head>
 
-<body class="bg-linear-to-br from-indigo-100 to-purple-100 min-h-screen flex flex-col items-center justify-center">
-    <div class="max-w-md mx-auto">
+<body class="bg-linear-to-br from-blue-50 to-indigo-100 min-h-screen p-8">
+    <back></back>
+    <div class="max-w-md mx-auto mb-5">
+    <section class="bg-white rounded-2xl shadow-xl p-8 border border-slate-100">
+        <bnr txt="States"></bnr>
 
-       <back></back>
+        <btn txt="Set to one" cls="mb-4 ct-btn ct-btn-inc" clk="setSome('{some: \'one\'}')"></btn>
+        <state of="some" val="{ some: 'thing'}"></state>
+        
+        <span class="ct-btn-group">
+            <btn cls="ct-btn ct-btn-inc" clk="setCounter(getCounter() + 2)" child='
+                Add 2 to Counter: 
+                [<state of="counter" val="1"></state>]'
+            </btn>
+        </span>
 
-       <banner n="States Banner"></banner>
-       <p/>
-       <div class="mb-5">
-        <button class="ct-btn ct-btn-inc" onclick="setSomething('{some: \'one\'}')">
-            To one
-        </button>
-        <state of="something" val="{ some: 'thing'}"></state>
-       </div>
-       
-       <span class="ct-btn-group">
-          <button class="ct-btn ct-btn-inc" onclick="setCounter(getCounter() + 2)">
-            Add 2 to Counter (initial value to 3)
-            [<state of="counter" val="3"></state>]
-          </button>
-       </span>
-
-       <p/>
-       <div class="ct-card mt-5 mb-5">
-            <h2 class="ct-title">Count</h2>
+        <div class="ct-card mt-5 mb-5 bg-linear-to-br from-slate-50 to-cyan-100">
+            <h2 class="ct-title">Counter</h2>
             <p class="ct-value">
-                <state of="count"></state>
+              <state of="count"></state>
             </p>
             <div class="ct-btn-group">
-                <button class="ct-btn ct-btn-dec"
-                    onclick="setCount(getCount() - 1)">−</button>
-                <button class="ct-btn ct-btn-inc"
-                    onclick="setCount(getCount() + 1)">+</button>
-                <button class="ct-btn ct-btn-reset"
-                    onclick="setCount(0)">Reset</button>
+                    <btn cls="ct-btn ct-btn-dec"
+                        clk="setCount(getCount() - 1)" child="-"></btn>
+                    <btn cls="ct-btn ct-btn-inc"
+                        clk="setCount(getCount() + 1)" child="+"></btn>
+                    <btn cls="ct-btn ct-btn-reset"
+                        clk="setCount(0)" child="Reset"></btn>
             </div>
         </div>
-        <p/>
+    </section>
     </div>
+
 </body>
 
 <init></init>
 <script type="module">
-    import { state } from '../../short.js';
-    import { back, banner } from '../app.js';
+    import { state, btn } from '../../short.js';
+    import { back, bnr } from '../app.js';
 
     return { };
 

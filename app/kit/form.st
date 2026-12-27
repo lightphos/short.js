@@ -9,7 +9,7 @@
     <back></back>
     <div class="max-w-md mx-auto mb-5">
         <form id="sif" class="bg-white rounded-2xl shadow-xl p-8 space-y-5 border border-gray-100">
-            <h2 class="text-3xl font-bold text-center text-gray-800">Sign In</h2>
+            <bnr txt="Sign In"></bnr>
             <usr username="Username"></usr>
             <pwd password="Password"></pwd>
             <sub></sub>
@@ -41,7 +41,7 @@
 
 <script type="module">
     import { usr, pwd, sub } from './form.js';
-    import { back } from '../app.js';
+    import { back, bnr } from '../app.js';
     import { tgl } from '../../short.js';
 
     const tglf = tgl({ sif: false, suf: true });

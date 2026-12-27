@@ -224,15 +224,226 @@ export function lnk({ ref, txt, cls }) {
     return `<a href="${ref}"${cls ? ` class="${cls}"` : ''}>${txt}</a>`;
 }
 
-export function btn({ txt = null, cls = null, clk = null }) {
+export function btn({ txt = null, child = txt, children = child, cls = null, clk = null }) {
     return (
-        `<button type="submit" onClick="${clk || ''}"${cls ? ` class="${cls}"` : ''}>${txt}</button>`
+        `<button type="submit" onClick="${clk || ''}"${cls ? ` class="${cls}"` : ''}>${children ?? ''}</button>`
     );
 }
 
-export function inp({ lbl = null, lblcls = null, ph = null, ty = 'text', cls = null }) {
-    const input = `<input type="${ty}"${cls ? ` class="${cls}"` : ''}${ph ? ` placeholder="${ph}"` : ''} />`;
-    return lbl ? `<label${lblcls ? ` class="${lblcls}"` : ''}>${lbl} ${input}</label>` : input;
+export function cmp({ txt = null, cls = null}) {
+    return (
+        `<div${cls ? ` class="${cls}"` : ''}>${txt}</div>`
+    );
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+    })[character]);
+}
+
+function htmlAttr(name, value) {
+    return value === null || typeof value === 'undefined' || value === false
+        ? ''
+        : ` ${name}="${escapeHtml(value)}"`;
+}
+
+function boolAttr(name, value) {
+    return value === true || value === '' || value === 1 || value === 'true'
+        ? ` ${name}`
+        : '';
+}
+
+function hasText(value) {
+    return value !== null && typeof value !== 'undefined' && value !== '';
+}
+
+let fieldIdSequence = 0;
+
+function controlClass(options) {
+    return options.cls ?? options.className ?? options.class;
+}
+
+function fieldControl(options, renderControl, choice = false) {
+    const label = options.label ?? options.lbl;
+    const hint = options.hint;
+    const error = options.error;
+    const hasLabel = hasText(label);
+    const hasHint = hasText(hint);
+    const hasError = hasText(error);
+    const fieldClass = options.fieldcls ?? options.fieldClass;
+    const needsWrapper = hasLabel || hasHint || hasError || hasText(fieldClass);
+    const id = options.id ?? (needsWrapper ? `short-field-${++fieldIdSequence}` : undefined);
+    const describedBy = [
+        options['aria-describedby'],
+        hasHint ? `${id}-hint` : null,
+        hasError ? `${id}-error` : null,
+    ].filter(Boolean).join(' ');
+    const control = renderControl({
+        id,
+        describedBy,
+        invalid: hasError,
+    });
+
+    if (!needsWrapper) {
+        return control;
+    }
+
+    const labelClass = options.lblcls ?? options.labelClass;
+    const labelMarkup = hasLabel
+        ? choice
+            ? `<label${htmlAttr('class', labelClass)}>${control}<span>${escapeHtml(label)}</span></label>`
+            : `<label${htmlAttr('for', id)}${htmlAttr('class', labelClass)}>${escapeHtml(label)}</label>`
+        : '';
+    const hintMarkup = hasHint
+        ? `<p${htmlAttr('id', `${id}-hint`)}${htmlAttr('class', options.hintcls ?? 'short-hint')}>${escapeHtml(hint)}</p>`
+        : '';
+    const errorMarkup = hasError
+        ? `<p${htmlAttr('id', `${id}-error`)}${htmlAttr('class', options.errorcls ?? 'short-error')} role="alert">${escapeHtml(error)}</p>`
+        : '';
+
+    const contentMarkup = choice ? labelMarkup : `${labelMarkup}${control}`;
+    return `<div${htmlAttr('class', fieldClass)}>${contentMarkup}${hintMarkup}${errorMarkup}</div>`;
+}
+
+function controlAttributes(options, access = {}) {
+    const describedBy = access.describedBy || options['aria-describedby'];
+    const invalid = access.invalid || options.error;
+    return {
+        id: access.id ?? options.id,
+        describedBy,
+        invalid: invalid ? 'true' : options['aria-invalid'],
+    };
+}
+
+function inputControl(options, access = {}) {
+    const attrs = controlAttributes(options, access);
+    const type = options.ty ?? options.type ?? 'text';
+    const placeholder = options.ph ?? options.placeholder;
+    return `<input${htmlAttr('id', attrs.id)}${htmlAttr('name', options.name)}${htmlAttr('type', type)}${htmlAttr('class', controlClass(options))}${htmlAttr('placeholder', placeholder)}${htmlAttr('value', options.value)}${htmlAttr('autocomplete', options.autocomplete)}${htmlAttr('min', options.min)}${htmlAttr('max', options.max)}${htmlAttr('step', options.step)}${htmlAttr('pattern', options.pattern)}${htmlAttr('aria-describedby', attrs.describedBy)}${htmlAttr('aria-invalid', attrs.invalid)}${boolAttr('required', options.required)}${boolAttr('disabled', options.disabled)}${boolAttr('readonly', options.readonly)} />`;
+}
+
+export function inp(options = {}) {
+    return fieldControl(options, (access) => inputControl(options, access));
+}
+
+export function usr(options = {}) {
+    return inp({
+        ...options,
+        lbl: options.label ?? options.username ?? 'Username',
+        name: options.name ?? 'username',
+        ty: options.ty ?? options.type ?? 'text',
+        ph: options.ph ?? options.placeholder ?? 'username',
+    });
+}
+
+export function pwd(options = {}) {
+    return inp({
+        ...options,
+        lbl: options.label ?? options.password ?? 'Password',
+        name: options.name ?? 'password',
+        ty: 'password',
+        ph: options.ph ?? options.placeholder ?? 'password',
+    });
+}
+
+export function txta(options = {}) {
+    return fieldControl(options, (access) => {
+        const attrs = controlAttributes(options, access);
+        const placeholder = options.ph ?? options.placeholder;
+        const value = options.value ?? options.defaultValue ?? '';
+        return `<textarea${htmlAttr('id', attrs.id)}${htmlAttr('name', options.name)}${htmlAttr('class', controlClass(options))}${htmlAttr('placeholder', placeholder)}${htmlAttr('rows', options.rows)}${htmlAttr('cols', options.cols)}${htmlAttr('aria-describedby', attrs.describedBy)}${htmlAttr('aria-invalid', attrs.invalid)}${boolAttr('required', options.required)}${boolAttr('disabled', options.disabled)}${boolAttr('readonly', options.readonly)}>${escapeHtml(value)}</textarea>`;
+    });
+}
+
+export function sel(options = {}) {
+    const selectOptions = options.options ?? [];
+    if (!Array.isArray(selectOptions)) {
+        throw new TypeError('sel options must be an array');
+    }
+
+    return fieldControl(options, (access) => {
+        const attrs = controlAttributes(options, access);
+        const selectedValue = options.value;
+        const placeholder = options.ph ?? options.placeholder;
+        const placeholderOption = hasText(placeholder)
+            ? `<option value=""${boolAttr('disabled', options.required)}${boolAttr('selected', !hasText(selectedValue))}>${escapeHtml(placeholder)}</option>`
+            : '';
+        const optionMarkup = selectOptions.map((option) => {
+            const isObject = typeof option === 'object' && option !== null && !Array.isArray(option);
+            if (isObject && !Object.prototype.hasOwnProperty.call(option, 'value')) {
+                throw new TypeError('sel option objects must have a value');
+            }
+            if (!isObject && !['string', 'number', 'boolean'].includes(typeof option)) {
+                throw new TypeError('sel options must contain primitive values or option objects');
+            }
+            const item = isObject ? option : { value: option, label: option };
+            const value = item.value ?? '';
+            const label = item.label ?? value;
+            const selected = typeof item.selected === 'undefined'
+                ? String(value) === String(selectedValue)
+                : item.selected;
+            return `<option${htmlAttr('value', value)}${boolAttr('selected', selected)}${boolAttr('disabled', item.disabled)}>${escapeHtml(label)}</option>`;
+        }).join('');
+
+        return `<select${htmlAttr('id', attrs.id)}${htmlAttr('name', options.name)}${htmlAttr('class', controlClass(options))}${htmlAttr('aria-describedby', attrs.describedBy)}${htmlAttr('aria-invalid', attrs.invalid)}${boolAttr('required', options.required)}${boolAttr('disabled', options.disabled)}${boolAttr('multiple', options.multiple)}>${placeholderOption}${optionMarkup}</select>`;
+    });
+}
+
+function choiceControl(type, options = {}) {
+    return fieldControl(options, (access) => {
+        const attrs = controlAttributes(options, access);
+        return `<input${htmlAttr('id', attrs.id)}${htmlAttr('name', options.name)}${htmlAttr('type', type)}${htmlAttr('class', controlClass(options))}${htmlAttr('value', options.value ?? 'on')}${htmlAttr('aria-describedby', attrs.describedBy)}${htmlAttr('aria-invalid', attrs.invalid)}${boolAttr('checked', options.checked)}${boolAttr('required', options.required)}${boolAttr('disabled', options.disabled)} />`;
+    }, true);
+}
+
+export function chk(options = {}) {
+    return choiceControl('checkbox', options);
+}
+
+export function rad(options = {}) {
+    return choiceControl('radio', options);
+}
+
+export function fld(options = {}) {
+    const renderers = {
+        input: inp,
+        textarea: txta,
+        select: sel,
+        checkbox: chk,
+        radio: rad,
+    };
+    const control = options.as ?? 'input';
+    if (!Object.prototype.hasOwnProperty.call(renderers, control)) {
+        throw new RangeError(`Unsupported field control: ${control}`);
+    }
+    return renderers[control](options);
+}
+
+export function alert(options = {}) {
+    const kind = options.kind ?? 'info';
+    const role = options.role ?? (kind === 'error' || kind === 'danger' ? 'alert' : 'status');
+    const live = options.live ?? (role === 'alert' ? 'assertive' : 'polite');
+    const text = options.txt ?? options.message ?? '';
+    const classes = ['short-alert', `short-alert-${kind}`, options.cls].filter(Boolean).join(' ');
+    return `<div${htmlAttr('id', options.id)}${htmlAttr('class', classes)}${htmlAttr('role', role)}${htmlAttr('aria-live', live)}>${escapeHtml(text)}</div>`;
+}
+
+export function loading(options = {}) {
+    const text = options.txt ?? options.message ?? 'Loading...';
+    const classes = ['short-loading', options.cls].filter(Boolean).join(' ');
+    return `<span${htmlAttr('id', options.id)}${htmlAttr('class', classes)} role="status" aria-live="polite" aria-busy="true"><span class="short-loading-indicator" aria-hidden="true"></span>${escapeHtml(text)}</span>`;
+}
+
+export function empty(options = {}) {
+    const title = options.title ?? '';
+    const text = options.txt ?? options.message ?? 'Nothing to show yet.';
+    const classes = ['short-empty', options.cls].filter(Boolean).join(' ');
+    return `<section${htmlAttr('id', options.id)}${htmlAttr('class', classes)}>${hasText(title) ? `<h2>${escapeHtml(title)}</h2>` : ''}<p>${escapeHtml(text)}</p></section>`;
 }
 
 export function frm({ id, title, fields = [], postfield=null, cls = null, hdrcls = null, btncls = null, btntxt, btnclk, action = 'submitForm()', toggle = null }) {
