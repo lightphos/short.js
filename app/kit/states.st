@@ -14,10 +14,9 @@
         <state of="some" val="{ some: 'thing'}"></state>
         
         <span class="ct-btn-group">
-            <btn cls="ct-btn ct-btn-inc" clk="setCounter(getCounter() + 2)" child='
-                Add 2 to Counter: 
-                [<state of="counter" val="1"></state>]'
-            </btn>
+            <btn cls="ct-btn ct-btn-inc" clk="setCounter(getCounter() + 2)" 
+              child='Add 2 to Counter:'></btn> 
+            [<state of="counter" val="1"></state>]
         </span>
 
         <div class="ct-card mt-5 mb-5 bg-linear-to-br from-slate-50 to-cyan-100">
