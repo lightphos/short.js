@@ -34,11 +34,11 @@ describe('states.st compiler output', () => {
     expect(typeof window.setSome).toBe('function');
 
     expect(window.getCount()).toBe(0);
-    expect(window.getCounter()).toBe(3);
+    expect(window.getCounter()).toBe(1);
     expect(window.getSome()).toBe("{ some: 'thing'}");
 
     const setSomeButton = [...window.document.querySelectorAll('button.ct-btn-inc')].find(
-      (button) => button.textContent.includes('To one')
+      (button) => button.textContent.includes('Set to one')
     );
     const incButton = [...window.document.querySelectorAll('button.ct-btn-inc')].find(
       (button) => button.textContent.includes('+') && !button.textContent.includes('Add 2')
@@ -64,7 +64,7 @@ describe('states.st compiler output', () => {
     });
 
     addTwoButton.click();
-    expect(window.getCounter()).toBe(5);
+    expect(window.getCounter()).toBe(3);
 
     resetButton.click();
     expect(window.getCount()).toBe(0);
