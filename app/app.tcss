@@ -41,6 +41,11 @@
     @apply space-x-2;
 }
 
+.ct-btn-group > span[data-st] {
+    margin-inline-end: 0;
+    margin-inline-start: 0;
+}
+
 .ct-btn {
     @apply px-4 py-2 rounded-lg font-medium transition;
 }
